@@ -121,6 +121,28 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
 #sky{transition:opacity .45s ease}
 .ctl button,.eras button,.presets button,.chips button,.seg button{transition:color .2s,background-color .2s,border-color .2s,opacity .2s}
 @media (prefers-reduced-motion:reduce){#focuscard{animation:none}#sky,#tools{transition:none}}
+/* intro */
+#intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(ellipse at center,rgba(8,14,36,.72),rgba(4,8,22,.94) 70%);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px;overflow-y:auto;animation:fadein .6s ease;color:#e9d9a6}
+#intro .card{max-width:38rem;text-align:center}
+#intro .kicker{font-family:var(--italic);font-style:italic;color:#a9b0cc;font-size:1rem;letter-spacing:.03em}
+#intro h2{font-family:var(--display);font-weight:400;font-size:clamp(2.6rem,8vw,4.6rem);line-height:1;margin:.4rem 0 .8rem;letter-spacing:.04em;color:#f1e2b4;text-wrap:balance}
+#intro .lede{font-size:clamp(1.05rem,2.4vw,1.25rem);line-height:1.5;margin:0 auto 1.4rem;max-width:32rem;color:#e9d9a6}
+#intro .eras4{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:0 auto 1.6rem;border-top:1px solid rgba(217,169,74,.35);border-bottom:1px solid rgba(217,169,74,.35)}
+#intro .eras4 button{padding:12px 6px;color:#e9d9a6;display:flex;flex-direction:column;align-items:center;gap:2px}
+#intro .eras4 button+button{border-left:1px solid rgba(217,169,74,.2)}
+#intro .eras4 .d{font-family:var(--italic);font-style:italic;font-size:.82rem;color:#a9b0cc}
+#intro .eras4 .n{font-family:var(--display);font-size:1.1rem}
+#intro .eras4 .w{font-family:var(--italic);font-style:italic;font-size:.8rem;color:#c9b98e;opacity:.8}
+#intro .eras4 button:hover .n{color:#d9a94a}
+#begin{font-family:var(--display);font-size:1.15rem;letter-spacing:.08em;color:#0c1838;background:#d9a94a;padding:10px 34px;border-radius:999px;box-shadow:0 0 0 6px rgba(217,169,74,.15)}
+#begin:hover{background:#ecc06a}
+#intro .how{list-style:none;padding:0;margin:1.6rem auto 0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-family:var(--italic);font-style:italic;font-size:.92rem;color:#a9b0cc}
+#intro .how li::before{content:"✦ ";color:#d9a94a;font-style:normal}
+#intro .credit{margin-top:1.4rem;font-size:.85rem;color:#8d93ad}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@media (max-width:560px){#intro .eras4{grid-template-columns:repeat(2,1fr)}#intro .eras4 button:nth-child(3){border-left:0}#intro .eras4 button:nth-child(n+3){border-top:1px solid rgba(217,169,74,.2)}}
+@media (prefers-reduced-motion:reduce){#intro{animation:none}}
 /* notes */
 #notes{position:fixed;right:0;top:0;bottom:0;width:min(26rem,100%);background:var(--panel);color:var(--ink);border-left:1px solid var(--line);overflow-y:auto;z-index:6;
   padding-block:calc(20px + env(safe-area-inset-top,0px)) calc(24px + env(safe-area-inset-bottom,0px));padding-left:22px;padding-right:max(22px,env(safe-area-inset-right,0px));box-sizing:border-box}
@@ -150,7 +172,6 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
 *{box-sizing:border-box}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 [hidden]{display:none!important}
-#tools,#notes,#focuscard{box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -222,6 +243,27 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
   </details>
 </aside>
 
+<div id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+  <div class="card">
+    <div class="kicker">An interactive artwork</div>
+    <h2 id="intro-title">Turning Heavens</h2>
+    <p class="lede">For nearly fifteen hundred years people tried to explain why the planets wander and loop across the sky. Step through four answers, each built from the astronomer's own numbers.</p>
+    <div class="eras4">
+      <button data-go="ptolemy"><span class="d">c. AD 150</span><span class="n">Ptolemy</span><span class="w">circles on circles</span></button>
+      <button data-go="copernicus"><span class="d">1543</span><span class="n">Copernicus</span><span class="w">the Sun at the center</span></button>
+      <button data-go="tycho"><span class="d">1588</span><span class="n">Tycho</span><span class="w">Earth still, planets round the Sun</span></button>
+      <button data-go="kepler"><span class="d">1609</span><span class="n">Kepler</span><span class="w">the ellipse</span></button>
+    </div>
+    <button id="begin">Begin</button>
+    <ul class="how">
+      <li>Click any planet to see the numbers behind it</li>
+      <li>Change eras along the bottom</li>
+      <li>Open the instruments to take each model apart</li>
+    </ul>
+    <p class="credit">Jed Belsany · Cosmic Visions, Boston University</p>
+  </div>
+</div>
+
 <div id="focuscard" hidden role="dialog" aria-live="polite" aria-label="About the selected body">
   <button class="close" id="close-card" aria-label="Close">close</button>
   <div id="card"></div>
@@ -240,6 +282,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
     <button id="speed">pace ×1</button>
     <button id="open-tools" aria-expanded="true" aria-controls="tools">instruments</button>
     <button id="open-notes" aria-expanded="false" aria-controls="notes">notes &amp; sources</button>
+    <button id="about">about</button>
   </div>
 </div>
 
@@ -952,6 +995,15 @@ addEventListener('keydown',e=>{
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){let i=ORDER.indexOf(era);i=(i+(e.key==='ArrowRight'?1:ORDER.length-1))%ORDER.length;setEra(ORDER[i])}
 });
 addEventListener('hashchange',()=>setEra(location.hash.slice(1),true));
+// intro
+const intro=document.getElementById('intro');
+function closeIntro(e){intro.hidden=true;if(e&&e!==era)setEra(e);try{sessionStorage.setItem('th-intro','1')}catch(_){}}
+document.getElementById('begin').onclick=()=>closeIntro();
+intro.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>closeIntro(b.dataset.go));
+document.getElementById('about').onclick=()=>{intro.hidden=false;document.getElementById('begin').focus()};
+addEventListener('keydown',e=>{if(!intro.hidden&&(e.key==='Escape'||e.key==='Enter')){e.preventDefault();closeIntro()}},true);
+try{if(sessionStorage.getItem('th-intro'))intro.hidden=true}catch(_){}
+if(!intro.hidden)requestAnimationFrame(()=>document.getElementById('begin').focus());
 addEventListener('resize',()=>{layout();frame()});
 if(!wide()){tools.hidden=true;openT.setAttribute('aria-expanded','false')}
 syncCtl();setEra(location.hash.slice(1)||'ptolemy',true);layout();frame();
