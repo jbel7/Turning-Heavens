@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="An interactive artwork: the heavens as Ptolemy, Copernicus, Tycho Brahe and Kepler described them, built from their own numbers.">
 <title>Turning Heavens</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c1838'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23d9a94a' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='12' fill='none' stroke='%23d9a94a' stroke-opacity='.55' stroke-width='2' stroke-dasharray='3 4'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%237aa0b8'/%3E%3Ccircle cx='48' cy='17' r='4' fill='%23e2694c'/%3E%3Ccircle cx='21' cy='42' r='3' fill='%23f2c14e'/%3E%3C/svg%3E">
+<meta property="og:title" content="Turning Heavens">
+<meta property="og:description" content="An interactive artwork: the heavens as Ptolemy, Copernicus, Tycho Brahe and Kepler described them, built from their own numbers.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c1838">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=GFS+Didot&display=swap">
 <style>
@@ -29,6 +36,7 @@
   --bg:#ece2c9; --panel:rgba(240,232,212,.95); --ink:#2b2217; --accent:#7a2f1d; --muted:#6b5c45; --line:rgba(43,34,23,.3); --warn:#7a2f1d;
   color-scheme:light;
 }
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);overflow:hidden;transition:background-color .8s ease,color .8s ease}
 #sky{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
@@ -143,6 +151,22 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 @media (max-width:560px){#intro .eras4{grid-template-columns:repeat(2,1fr)}#intro .eras4 button:nth-child(3){border-left:0}#intro .eras4 button:nth-child(n+3){border-top:1px solid rgba(217,169,74,.2)}}
 @media (prefers-reduced-motion:reduce){#intro{animation:none}}
+/* guided tour */
+#tour{position:fixed;z-index:15;left:50%;transform:translateX(-50%);bottom:calc(var(--hudh,64px) + 10px);width:min(36rem,calc(100% - 32px));background:var(--panel);border:1px solid var(--line);box-shadow:0 14px 44px rgba(0,0,0,.4);padding:14px 18px 12px;box-sizing:border-box;animation:rise .3s ease}
+#tour .step{font-family:var(--italic);font-style:italic;font-size:.85rem;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+#tour .dots{display:flex;gap:5px}
+#tour .dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+#tour .dots i.on{background:var(--accent)}
+#tour h4{font-family:var(--display);font-weight:400;font-size:1.25rem;margin:.35rem 0 .25rem;color:var(--accent)}
+#tour p{margin:0;font-size:1rem;line-height:1.45}
+#tour .bar{height:2px;background:var(--line);margin-top:10px;overflow:hidden}
+#tour .bar span{display:block;height:100%;width:0;background:var(--accent)}
+#tour .nav{display:flex;justify-content:space-between;margin-top:8px}
+#tour .nav button{font-family:var(--italic);font-style:italic;color:var(--muted);padding:4px 2px}
+#tour .nav button:hover{color:var(--accent)}
+#tour .nav .next{color:var(--accent)}
+#take-tour{font-family:var(--italic);font-style:italic;font-size:1rem;color:#e9d9a6;margin-left:14px;border-bottom:1px solid rgba(217,169,74,.5);padding:4px 2px}
+#take-tour:hover{color:#d9a94a}
 /* notes */
 #notes{position:fixed;right:0;top:0;bottom:0;width:min(26rem,100%);background:var(--panel);color:var(--ink);border-left:1px solid var(--line);overflow-y:auto;z-index:6;
   padding-block:calc(20px + env(safe-area-inset-top,0px)) calc(24px + env(safe-area-inset-bottom,0px));padding-left:22px;padding-right:max(22px,env(safe-area-inset-right,0px));box-sizing:border-box}
@@ -171,7 +195,6 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
 <style>
 *{box-sizing:border-box}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -254,7 +277,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
       <button data-go="tycho"><span class="d">1588</span><span class="n">Tycho</span><span class="w">Earth still, planets round the Sun</span></button>
       <button data-go="kepler"><span class="d">1609</span><span class="n">Kepler</span><span class="w">the ellipse</span></button>
     </div>
-    <button id="begin">Begin</button>
+    <button id="begin">Begin</button><button id="take-tour">or take the guided tour</button>
     <ul class="how">
       <li>Click any planet to see the numbers behind it</li>
       <li>Change eras along the bottom</li>
@@ -269,6 +292,13 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
   <div id="card"></div>
 </div>
 <div id="tip" hidden></div>
+<div id="tour" hidden role="region" aria-live="polite" aria-label="Guided tour">
+  <div class="step"><span id="tour-count"></span><span class="dots" id="tour-dots"></span></div>
+  <h4 id="tour-title"></h4>
+  <p id="tour-text"></p>
+  <div class="bar"><span id="tour-bar"></span></div>
+  <div class="nav"><button id="tour-back">back</button><button id="tour-pause">pause tour</button><button id="tour-end">end tour</button><button class="next" id="tour-next">next</button></div>
+</div>
 
 <div class="hud bottom">
   <nav class="eras" aria-label="Choose a model of the heavens">
@@ -282,6 +312,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
     <button id="speed">pace ×1</button>
     <button id="open-tools" aria-expanded="true" aria-controls="tools">instruments</button>
     <button id="open-notes" aria-expanded="false" aria-controls="notes">notes &amp; sources</button>
+    <button id="start-tour">tour</button>
     <button id="about">about</button>
   </div>
 </div>
@@ -863,7 +894,7 @@ function placeCard(){ // keep the card from covering the body being studied (wid
   if(overlaps){fc.style.top='auto';fc.style.bottom=(H-strip.y+24)+'px'}else{fc.style.top=topY+'px';fc.style.bottom='auto'}
 }
 function setFocus(k){focus=k||null;focusSel.value=focus||'';
-  if(focus){cardEl.innerHTML=cardHTML(focus);fc.hidden=false;placeCard();fc.style.animation='none';void fc.offsetWidth;fc.style.animation='';if(!wide()&&!tools.hidden){tools.hidden=true;openT.setAttribute('aria-expanded','false')}}
+  if(focus&&document.getElementById('tour').hidden){cardEl.innerHTML=cardHTML(focus);fc.hidden=false;placeCard();fc.style.animation='none';void fc.offsetWidth;fc.style.animation='';if(!wide()&&!tools.hidden){tools.hidden=true;openT.setAttribute('aria-expanded','false')}}
   else fc.hidden=true}
 
 /* ===================== trails chips ===================== */
@@ -995,10 +1026,62 @@ addEventListener('keydown',e=>{
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){let i=ORDER.indexOf(era);i=(i+(e.key==='ArrowRight'?1:ORDER.length-1))%ORDER.length;setEra(ORDER[i])}
 });
 addEventListener('hashchange',()=>setEra(location.hash.slice(1),true));
+// guided tour
+const tourEl=document.getElementById('tour');
+function setOpt(k,v){OPT[k]=v;document.getElementById('opt-'+k).checked=v;mod.hidden=pure()}
+const TOUR=[
+  {title:'Ptolemy, c. AD 150',dur:10,text:'Earth sits still in the middle. Every planet rides a small circle, the epicycle, carried on a larger off-center circle. The glowing loops are how his system made planets drift backward.',
+   go:()=>{setEra('ptolemy');playing=true;si=1}},
+  {title:'Checked against his own sky',dur:11,text:'On 15 December AD 130 Ptolemy saw Mars opposite the Sun. Run forward from his own numbers, his model puts Mars right there, in the middle of a backward loop.',
+   go:()=>{setEra('ptolemy');jumpTo(PRESETS.ptolemy[0].d(),false);playing=true;si=0;if(wide())setFocus('mars')}},
+  {title:'Why he needed epicycles',dur:9,text:'Switch the epicycles off and the loops disappear. Without them Ptolemy could not explain retrograde motion at all.',
+   go:()=>{setEra('ptolemy');setFocus(null);setOpt('epi',false);playing=true;si=1},leave:()=>setOpt('epi',true)},
+  {title:'Copernicus, 1543',dur:9,text:'The Sun moves to the middle and Earth becomes a planet. Each world now runs on one simple circle, captioned in his own Latin.',
+   go:()=>{setEra('copernicus');playing=true;si=1}},
+  {title:'Same motions, seen from Earth',dur:11,text:'Hold Earth still and the very same circles trace loops again. Retrograde motion was never a real backward step, just Earth overtaking Mars.',
+   go:()=>{setEra('copernicus');setView('earth');playing=true;si=1}},
+  {title:'Tycho Brahe, 1588',dur:11,text:'Tycho keeps Earth still but sends the planets around the Sun. Mars\u2019s circle crosses the Sun\u2019s, so the old solid crystal spheres cannot exist.',
+   go:()=>{setEra('tycho');const d=PRESETS.tycho[1].d();jumpTo(d,false);playing=true;si=0;if(wide())setFocus('mars')}},
+  {title:'Kepler, 1609',dur:11,text:'Working from Tycho\u2019s observations, Kepler gives Mars an ellipse with the Sun at one focus. The shaded wedges all have equal area: Mars sweeps each one in the same time.',
+   go:()=>{setEra('kepler');playing=true;si=1}},
+  {title:'Mars from Earth, 1580 to 1596',dur:28,text:'The looping path Kepler printed in Astronomia Nova, traced here from his own orbits. One planet, seventeen years.',
+   go:()=>{setEra('kepler');PRESETS.kepler[1].run()}},
+  {title:'Your turn',dur:0,text:'Click any planet to see the numbers behind it, or open the instruments to take each model apart.',
+   go:()=>{playing=true;si=1}}
+];
+let tIdx=-1,tTimer=null,tStart=0,tPaused=false,tLeft=0;
+function tourShow(i){
+  if(tIdx>=0&&TOUR[tIdx].leave)TOUR[tIdx].leave();
+  tIdx=i;const st=TOUR[i];clearTimeout(tTimer);
+  st.go();syncCtl();
+  document.getElementById('tour-count').textContent=`${i+1} of ${TOUR.length}`;
+  document.getElementById('tour-dots').innerHTML=TOUR.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('');
+  document.getElementById('tour-title').textContent=st.title;
+  document.getElementById('tour-text').textContent=st.text;
+  document.getElementById('tour-next').textContent=i===TOUR.length-1?'finish':'next';
+  document.getElementById('tour-back').disabled=i===0;
+  tPaused=false;document.getElementById('tour-pause').textContent='pause tour';
+  tLeft=st.dur*1000;tStart=performance.now();
+  if(st.dur)tTimer=setTimeout(()=>tourNext(),tLeft);
+  tourEl.style.animation='none';void tourEl.offsetWidth;tourEl.style.animation='';
+}
+function tourNext(){if(tIdx<TOUR.length-1)tourShow(tIdx+1);else endTour()}
+function startTour(){intro.hidden=true;notes.hidden=true;if(!wide()){tools.hidden=true;openT.setAttribute('aria-expanded','false')}tourEl.hidden=false;tIdx=-1;tourShow(0);layout()}
+function endTour(){clearTimeout(tTimer);if(tIdx>=0&&TOUR[tIdx].leave)TOUR[tIdx].leave();tIdx=-1;tourEl.hidden=true;setFocus(null);si=reduce?0:1;playing=true;syncCtl()}
+document.getElementById('tour-next').onclick=tourNext;
+document.getElementById('tour-back').onclick=()=>{if(tIdx>0)tourShow(tIdx-1)};
+document.getElementById('tour-end').onclick=endTour;
+document.getElementById('tour-pause').onclick=e=>{const st=TOUR[tIdx];if(!st.dur)return;
+  if(!tPaused){clearTimeout(tTimer);tLeft-=performance.now()-tStart;tPaused=true;playing=false;e.target.textContent='resume tour'}
+  else{tStart=performance.now();tTimer=setTimeout(()=>tourNext(),Math.max(500,tLeft));tPaused=false;playing=true;e.target.textContent='pause tour'}syncCtl()};
+document.getElementById('start-tour').onclick=startTour;
+function tourBar(now){if(!tourEl.hidden&&tIdx>=0){const st=TOUR[tIdx];const f=st.dur?(tPaused?1-tLeft/(st.dur*1000):((st.dur*1000-tLeft)+(now-tStart))/(st.dur*1000)):1;document.getElementById('tour-bar').style.width=Math.min(100,f*100)+'%'}requestAnimationFrame(tourBar)}
+requestAnimationFrame(tourBar);
 // intro
 const intro=document.getElementById('intro');
 function closeIntro(e){intro.hidden=true;if(e&&e!==era)setEra(e);try{sessionStorage.setItem('th-intro','1')}catch(_){}}
 document.getElementById('begin').onclick=()=>closeIntro();
+document.getElementById('take-tour').onclick=()=>{closeIntro();startTour()};
 intro.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>closeIntro(b.dataset.go));
 document.getElementById('about').onclick=()=>{intro.hidden=false;document.getElementById('begin').focus()};
 addEventListener('keydown',e=>{if(!intro.hidden&&(e.key==='Escape'||e.key==='Enter')){e.preventDefault();closeIntro()}},true);
