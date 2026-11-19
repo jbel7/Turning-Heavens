@@ -270,7 +270,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
   <div class="card">
     <div class="kicker">An interactive artwork</div>
     <h2 id="intro-title">Turning Heavens</h2>
-    <p class="lede">For nearly fifteen hundred years people tried to explain why the planets wander and loop across the sky. Step through four answers, each built from the astronomer's own numbers.</p>
+    <p class="lede">For nearly fifteen hundred years people tried to explain why the planets wander and loop across the sky. Step through four answers, built wherever possible from the astronomers' own numbers.</p>
     <div class="eras4">
       <button data-go="ptolemy"><span class="d">c. AD 150</span><span class="n">Ptolemy</span><span class="w">circles on circles</span></button>
       <button data-go="copernicus"><span class="d">1543</span><span class="n">Copernicus</span><span class="w">the Sun at the center</span></button>
@@ -478,9 +478,9 @@ const signOf=l=>{const x=((l%360)+360)%360,i=Math.floor(x/30);return `${SIGN_EN[
 /* ===================== COPERNICUS (and, rearranged, TYCHO) ===================== */
 const YR=365.25;
 const CO=[
-  {k:'mercury',n:'Mercury',s:.24,a:.376,P:80,lab:'Mercurius, octuaginta dierum spacio circumcurrens',per:'80 days'},
+  {k:'mercury',n:'Mercury',s:.24,a:.376,P:80,lab:'Mercurius tenet, octuaginta dierum spacio circumcurrens',per:'80 days'},
   {k:'venus',n:'Venus',s:.335,a:.719,P:YR*9/12,lab:'Venus nono mense reducitur',per:'nine months'},
-  {k:'earth',n:'Earth',s:.43,a:1,P:YR,lab:'Terram cum orbe lunari · annua revolutio',per:'one year'},
+  {k:'earth',n:'Earth',s:.43,a:1,P:YR,lab:'Quartum in ordine annua revolutio locum obtinet',per:'one year'},
   {k:'mars',n:'Mars',s:.525,a:1.52,P:2*YR,lab:'Mars, qui biennio circuit',per:'two years'},
   {k:'jupiter',n:'Jupiter',s:.62,a:5.22,P:12*YR,lab:'Iupiter duodecennali revolutione mobilis',per:'twelve years'},
   {k:'saturn',n:'Saturn',s:.715,a:9.17,P:30*YR,lab:'Saturnus, qui XXX. anno suum complet circuitum',per:'thirty years'}];
