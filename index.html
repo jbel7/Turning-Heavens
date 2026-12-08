@@ -32,57 +32,41 @@
 <aside id="tools" hidden aria-label="Instruments">
   <button class="close" id="close-tools">hide</button>
   <h2>Instruments</h2>
-  <p class="hint">Click any planet in the diagram to study it.</p>
+  <p class="hint">Click any planet to see the numbers behind it.</p>
+
+  <details open>
+    <summary>Take his model apart</summary>
+    <div data-only="ptolemy">
+      <label class="tog"><input type="checkbox" id="opt-epi" checked><b>Epicycles</b><span>The small circles that make planets loop backward.</span></label>
+      <label class="tog"><input type="checkbox" id="opt-ecc" checked><b>Off-center circles</b><span>Each big circle's center sits away from Earth.</span></label>
+      <label class="tog"><input type="checkbox" id="opt-equ" checked><b>Equants</b><span>The point each planet moves evenly around.</span></label>
+    </div>
+    <div data-only="copernicus">
+      <label class="tog"><input type="checkbox" id="opt-cmove" checked><b>Earth moves</b><span>Turn off to hold Earth still. The same circles start looping.</span></label>
+    </div>
+    <div data-only="tycho">
+      <label class="tog"><input type="checkbox" id="opt-tride" checked><b>Planets ride the Sun</b><span>Turn off and they circle Earth directly. The loops vanish.</span></label>
+    </div>
+    <div data-only="kepler">
+      <label class="tog"><input type="checkbox" id="opt-kell" checked><b>Ellipses</b><span>Turn off for perfect circles.</span></label>
+      <label class="tog"><input type="checkbox" id="opt-kspd" checked><b>Faster near the Sun</b><span>Turn off for a steady speed. The shaded areas stop matching.</span></label>
+    </div>
+    <p id="modified" hidden></p>
+  </details>
 
   <details data-only="ptolemy kepler" open>
-    <summary id="mom-title">See it happen</summary>
+    <summary>See it happen</summary>
     <div class="presets" id="presets"></div>
   </details>
-  <div hidden><input type="range" id="time" aria-label="Date"><span id="t-min"></span><span id="t-max"></span></div>
 
-  <details data-only="ptolemy" open>
-    <summary>Take his model apart</summary>
-    <label class="tog"><input type="checkbox" id="opt-epi" checked><b>Epicycles</b><span>The small circles that make planets loop backward.</span></label>
-    <label class="tog"><input type="checkbox" id="opt-ecc" checked><b>Off-center circles</b><span>Each deferent's center sits away from Earth.</span></label>
-    <label class="tog"><input type="checkbox" id="opt-equ" checked><b>Equants</b><span>The point each planet moves evenly around.</span></label>
-    <p id="modified" hidden>Modified: this is no longer Ptolemy's model. Turn all three back on to see his.</p>
-  </details>
-
-  <details data-only="copernicus kepler" open>
-    <summary>Center the view on</summary>
-    <div class="seg" role="group" aria-label="Center of the view">
-      <button id="c-sun" aria-pressed="true">the Sun</button>
-      <button id="c-earth" aria-pressed="false">the Earth</button>
-    </div>
-    <p id="c-note"></p>
-  </details>
-
-  <details data-only="tycho" open>
-    <summary>Scale</summary>
-    <div class="seg" role="group" aria-label="How much of the system to show">
-      <button id="s-inner" aria-pressed="false">inner planets</button>
-      <button id="s-whole" aria-pressed="true">whole system</button>
-    </div>
-    <p id="s-note"></p>
-  </details>
-
-  <details data-only="kepler" open>
-    <summary>Kepler's laws</summary>
-    <label class="tog"><input type="checkbox" id="k-areas" checked><b>Equal areas, equal times</b><span>The line from the Sun to Mars sweeps the same area every 1/12 of its year.</span></label>
-    <label class="tog"><input type="checkbox" id="k-focus" checked><b>Both foci</b><span>The Sun sits at one focus of each ellipse. The other focus is empty.</span></label>
-    <p class="hint" id="k-law3"></p>
-  </details>
-
-  <details hidden>
-    <summary>Trails</summary>
-    <div class="chips" id="chips"></div>
-    <div class="row"><button id="all-trails">all</button><button id="no-trails">none</button><button id="clear">clear and redraw</button></div>
-  </details>
-
-  <details hidden>
-    <summary>Study one body</summary>
+  <div hidden>
+    <input type="range" id="time" aria-label="Date"><span id="t-min"></span><span id="t-max"></span>
+    <button id="c-sun"></button><button id="c-earth"></button><p id="c-note"></p>
+    <button id="s-inner"></button><button id="s-whole"></button><p id="s-note"></p>
+    <input type="checkbox" id="k-areas" checked><input type="checkbox" id="k-focus" checked><p id="k-law3"></p>
+    <div id="chips"></div><button id="all-trails"></button><button id="no-trails"></button><button id="clear"></button>
     <select id="focus" aria-label="Choose a body to study"></select>
-  </details>
+  </div>
 </aside>
 
 <div id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
@@ -177,6 +161,7 @@
       <li>The fine lines drawn between Earth and Venus are an artistic device to show their changing alignment. Copernicus did not draw them.</li>
       <li>The Moon circles Earth once a sidereal month (27.3 days), which he took over from earlier astronomers. It is left out of the Earth-centered view, where at true scale its orbit would be far too small to see.</li>
       <li>Jupiter and Saturn lie outside the Earth-centered view at true scale, so only their direction is marked on the band of stars.</li>
+      <li>"Earth moves" can be switched off to hold Earth still. Nothing else changes: it is his same model, seen from Earth.</li>
     </ul>
     <h3>Sources</h3>
     <p class="src">Copernicus, <i>De revolutionibus</i> I.10 (Latin text), and Book V on planetary distances. Ohio State University Astronomy 161 notes on Copernicus.</p>
@@ -196,6 +181,7 @@
       <li>Tycho never published a full set of planetary numbers. His system is mathematically equivalent to Copernicus's with Earth held still, so the sizes and periods here are Copernicus's (Book I periods, Book V distances), rearranged around a fixed Earth.</li>
       <li>Both scales are drawn to those proportions. Starting positions on 1 January 1588 (Julian calendar, which Denmark still used) come from modern tables.</li>
       <li>The Moon's circle is enlarged so it can be seen. The brass-and-slate look is inspired by his engraved brass instruments, not by his printed diagram, and the fine degree scale nods to his famous precision.</li>
+      <li>"Planets ride the Sun" can be switched off to show what happens if the planets circle Earth directly instead. That is a what-if, not Tycho's system, and the page says so.</li>
     </ul>
     <h3>Sources</h3>
     <p class="src">Tycho, <i>De mundi aetherei recentioribus phaenomenis</i> (1588), ch. 8, as described by Cambridge Digital Library and the Edward Worth Library. <i>Dictionary of Scientific Biography</i>, "Tycho Brahe." Course lecture 5 (Andres), on the system's equivalence to Copernicus.</p>
@@ -216,6 +202,7 @@
       <li>I could not confirm Kepler's own eccentricities for Mercury, Venus, Jupiter and Saturn, so those four are drawn as circles at his 1619 distances. In reality Mercury's orbit is noticeably stretched.</li>
       <li>Starting positions on 1 January 1609 (Gregorian calendar, used in Prague) and Earth's perihelion direction come from modern tables.</li>
       <li>The dark-ink look is an artistic choice.</li>
+      <li>"Take his model apart" switches off the ellipses or the change in speed. With either off, the result is no longer Kepler's model, and the page says so.</li>
     </ul>
     <h3>Sources</h3>
     <p class="src">C. Wilson / Tufts Digital Library, "Kepler's Astronomia Nova and the Orbit of Mars" and "Kepler's Planetary System and the Rudolphine Tables." LSU, "The Origins of Kepler's Third Law" (Kepler's 1619 data). University of Oklahoma History of Science Collections, <i>Astronomia nova</i>. MAA, on the 1580–1596 Mars figure.</p>

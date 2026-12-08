@@ -31,8 +31,8 @@ const PL={
   mercury:{lon:SUN_MM, anom:sx(3,6,24,6,59,35,50),   L0:330+45/60, a0:21+55/60, A0:181+10/60, e:3,    r:22.5,crank:true,book:'IX'}
 };
 const MOON={lon:sx(13,10,34,58,33,30,30),anom:sx(13,3,53,56,17,51,59),elong:sx(12,11,26,41,20,17,59),L0:41+22/60,a0:268+49/60,n0:70+37/60,ecc:10+19/60,R:49+41/60,r:5.25};
-const OPT={epi:true,ecc:true,equ:true};
-const pure=()=>OPT.epi&&OPT.ecc&&OPT.equ;
+const OPT={epi:true,ecc:true,equ:true,cmove:true,tride:true,kell:true,kspd:true};
+const pure=()=>era==='ptolemy'?OPT.epi&&OPT.ecc&&OPT.equ:era==='copernicus'?OPT.cmove:era==='tycho'?OPT.tride:OPT.kell&&OPT.kspd;
 function ptolemy(name,d){
   if(name==='sun'){const D=OPT.ecc?[SUN.e*Math.cos(SUN.A*D2R),SUN.e*Math.sin(SUN.A*D2R)]:[0,0],m=u((SUN.L0+SUN_MM*d)*D2R);
     return{D,R:60,Q:null,K:null,r:0,p:[D[0]+60*m[0],D[1]+60*m[1]]};}
@@ -80,6 +80,7 @@ const MOON_SID=360/MOON.lon;
 const COP_JD=julianToJD(1543,5,24),TYC_JD=julianToJD(1588,1,1);
 const ST={copernicus:startLons(COP_JD),tycho:startLons(TYC_JD)};
 const cirLon=(e,k,d)=>(ST[e][k]+360*d/coBy(k).P)*D2R;
+function tycGeo(k,d){if(k==='sun'||OPT.tride)return cirGeo('tycho',k,d);const c=coBy(k),p=u(cirLon('tycho',k,d));return[c.a*p[0],c.a*p[1]]}
 const cirMoon=(e,d)=>(ST[e].moon+360*d/MOON_SID)*D2R;
 function cirGeo(e,k,d){const E=u(cirLon(e,'earth',d));if(k==='sun')return[-E[0],-E[1]];const c=coBy(k),p=u(cirLon(e,k,d));return[c.a*p[0]-E[0],c.a*p[1]-E[1]]}
 const COL={mercury:'#5a6b55',venus:'#7a2f1d',earth:'#2f4a6b',mars:'#a3412a',jupiter:'#6b5530',saturn:'#3f4658',sun:'#b58a1e'};
@@ -100,8 +101,9 @@ const KP=[ // 1619 table: distance, period (days); Mars & Earth ellipses from As
 const kpBy=k=>KP.find(x=>x.k===k);
 function kepler(k,d){ // heliocentric [x,y] in Earth–Sun units
   const o=kpBy(k),L=(KS[k]+360*d/o.P)*D2R;
-  if(!o.e)return[o.a*Math.cos(L),o.a*Math.sin(L)];
-  const w=o.peri*D2R,M=L-w;let E=M;for(let i=0;i<8;i++)E=E-(E-o.e*Math.sin(E)-M)/(1-o.e*Math.cos(E));
+  if(!o.e||!OPT.kell)return[o.a*Math.cos(L),o.a*Math.sin(L)];
+  const w=o.peri*D2R,M=L-w;
+  if(!OPT.kspd){const r=o.a*(1-o.e*o.e)/(1+o.e*Math.cos(M));return[r*Math.cos(L),r*Math.sin(L)]}let E=M;for(let i=0;i<8;i++)E=E-(E-o.e*Math.sin(E)-M)/(1-o.e*Math.cos(E));
   const nu=2*Math.atan2(Math.sqrt(1+o.e)*Math.sin(E/2),Math.sqrt(1-o.e)*Math.cos(E/2)),r=o.a*(1-o.e*Math.cos(E));
   return[r*Math.cos(nu+w),r*Math.sin(nu+w)];
 }
@@ -322,9 +324,9 @@ function drawTycho(){
   // the Sun's circle around Earth, and each planet's circle carried by the Sun
   const hiS=focus==='sun';ctx.globalAlpha=focus&&!hiS?.35:1;ring(k,brS+(hiS?'.9)':'.6)'),hiS?1.4:1);ctx.globalAlpha=1;
   const bodies=whole?['mercury','venus','mars','jupiter','saturn']:['mercury','venus','mars'];
-  for(const kk of bodies){const c=coBy(kk),hi=focus===kk;ctx.globalAlpha=focus&&!hi?.3:1;ring(c.a*k,brS+(hi?'.85)':kk==='mars'?'.55)':'.3)'),hi?1.3:.9,kk==='mars'?null:[3,4],S[0],S[1]);ctx.globalAlpha=1}
+  for(const kk of bodies){const c=coBy(kk),hi=focus===kk;ctx.globalAlpha=focus&&!hi?.3:1;ring(c.a*k,brS+(hi?'.85)':kk==='mars'?'.55)':'.3)'),hi?1.3:.9,kk==='mars'?null:[3,4],OPT.tride?S[0]:cx,OPT.tride?S[1]:cy);ctx.globalAlpha=1}
   // where Mars's circle crosses the Sun's
-  if(focus==='mars'||focus===null){
+  if(OPT.tride&&(focus==='mars'||focus===null)){
     const d=1,r=1.52,x=(d*d-r*r+1)/(2*d); // circle of radius 1 about Earth vs circle radius r about Sun (distance 1)
     const ang=Math.atan2(sun[1],sun[0]),h=Math.sqrt(Math.max(0,1-x*x));
     for(const sg of[1,-1]){const a=ang+sg*Math.atan2(h,x),p=scr([Math.cos(a),Math.sin(a)],k);ctx.strokeStyle='#e07a55';ctx.lineWidth=1;ctx.beginPath();ctx.arc(p[0],p[1],4,0,TAU);ctx.stroke()}
@@ -332,15 +334,15 @@ function drawTycho(){
   // trails as seen from Earth
   ctx.globalCompositeOperation='lighter';
   for(const kk of ['moon','sun',...bodies]){if(!trailOn[kk]||kk==='moon')continue;const len=kk==='sun'?366:kk==='mercury'?500:kk==='venus'?1500:kk==='mars'?2200:kk==='jupiter'?4400:11000,step=len/700;
-    trail(tt=>scr(cirGeo('tycho',kk,tt),k),short(kk,len),step,TCOL[kk],[[3.5,.1],[1.1,.75]],trailFrom,dimFor(kk)*calm(kk))}
+    trail(tt=>scr(tycGeo(kk,tt),k),short(kk,len),step,TCOL[kk],[[3.5,.1],[1.1,.75]],trailFrom,dimFor(kk)*calm(kk))}
   ctx.globalCompositeOperation='source-over';
-  if(!whole)outerMarkers((kk,d)=>cirGeo('tycho',kk,d),R*inner,'#e6d4a8','"IM Fell English", Georgia, serif');
+  if(!whole)outerMarkers((kk,d)=>tycGeo(kk,d),R*inner,'#e6d4a8','"IM Fell English", Georgia, serif');
   // Earth and Moon
   const er=Math.max(4,R*.022);ctx.globalAlpha=dimFor('earth');ctx.fillStyle='#4d7385';ctx.beginPath();ctx.arc(cx,cy,er,0,TAU);ctx.fill();ctx.strokeStyle=brass;ctx.lineWidth=1;ctx.stroke();
   const mr=er*2.6;ring(mr,brS+'.4)',.7);ctx.globalAlpha=1;hits.push({k:'earth',x:cx,y:cy});
   const ml=u(cirMoon('tycho',t));glowDot(cx+ml[0]*mr,cy-ml[1]*mr,2,TCOL.moon,'moon','Moon','#f3e3b0');
   glowDot(S[0],S[1],5.5,TCOL.sun,'sun','Sun','#f3e3b0');sunRays(S[0],S[1],5.5,TCOL.sun,dimFor('sun'));
-  for(const kk of bodies){const p=scr(cirGeo('tycho',kk,t),k);glowDot(p[0],p[1],kk==='jupiter'||kk==='saturn'?3.8:3.2,TCOL[kk],kk,coBy(kk).n,'#f3e3b0')}
+  for(const kk of bodies){const p=scr(tycGeo(kk,t),k);glowDot(p[0],p[1],kk==='jupiter'||kk==='saturn'?3.8:3.2,TCOL[kk],kk,coBy(kk).n,'#f3e3b0')}
   ctx.font=`italic ${Math.max(10,R*.028)}px "IM Fell English", Georgia, serif`;ctx.fillStyle='rgba(230,214,168,.7)';ctx.textAlign='center';ctx.textBaseline='top';
   ctx.fillText(whole?'Whole system, to scale with Copernicus’s proportions':'Inner planets, to scale (Earth to Sun = 1)',cx,cy+R*(inner-.1));
 }
@@ -360,9 +362,9 @@ function drawKepler(){
   if(!earthC){
     // orbits: ellipses for Earth and Mars, circles for the rest (disclosed)
     for(const kk of list){const o=kpBy(kk),hi=focus===kk;ctx.globalAlpha=focus&&!hi?.3:1;
-      const b=o.a*Math.sqrt(1-o.e*o.e),w=(o.peri||0)*D2R,C=[-o.a*o.e*Math.cos(w),-o.a*o.e*Math.sin(w)],[ex,ey]=scr(C,k);
+      const ee=OPT.kell?o.e:0,b=o.a*Math.sqrt(1-ee*ee),w=(o.peri||0)*D2R,C=[-o.a*ee*Math.cos(w),-o.a*ee*Math.sin(w)],[ex,ey]=scr(C,k);
       ctx.beginPath();ctx.ellipse(ex,ey,o.a*k,b*k,-w,0,TAU);ctx.strokeStyle=o.e?crS+(hi?'.95)':'.7)'):crS+(hi?'.7)':'.28)');ctx.lineWidth=o.e?1.1:.8;ctx.setLineDash(o.e?[]:[2,4]);ctx.stroke();ctx.setLineDash([]);
-      if(o.e&&KOPT.focus){const F=scr([-2*o.a*o.e*Math.cos(w),-2*o.a*o.e*Math.sin(w)],k);ctx.strokeStyle=kk==='mars'?red:crS+'.7)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(F[0],F[1],3,0,TAU);ctx.stroke();
+      if(o.e&&OPT.kell&&KOPT.focus){const F=scr([-2*o.a*o.e*Math.cos(w),-2*o.a*o.e*Math.sin(w)],k);ctx.strokeStyle=kk==='mars'?red:crS+'.7)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(F[0],F[1],3,0,TAU);ctx.stroke();
         if(kk==='mars'){ctx.setLineDash([2,3]);ctx.beginPath();const ap=scr([o.a*(1+o.e)*Math.cos(w+Math.PI),o.a*(1+o.e)*Math.sin(w+Math.PI)],k),pe=scr([o.a*(1-o.e)*Math.cos(w),o.a*(1-o.e)*Math.sin(w)],k);ctx.moveTo(...ap);ctx.lineTo(...pe);ctx.strokeStyle=crS+'.3)';ctx.stroke();ctx.setLineDash([]);
           ctx.font=`italic ${Math.max(10,R*.026)}px "IM Fell English", Georgia, serif`;ctx.fillStyle=crS+'.7)';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText('empty focus',F[0],F[1]-6)}}
       ctx.globalAlpha=1}
@@ -388,7 +390,7 @@ function drawKepler(){
 
 /* ===================== Mars as seen from Earth ===================== */
 function marsLon(d){
-  let g;if(era==='copernicus')g=cirGeo('copernicus','mars',d);else if(era==='tycho')g=cirGeo('tycho','mars',d);else if(era==='kepler')g=kepGeo('mars',d);else g=ptolemy('mars',d).p;
+  let g;if(era==='copernicus')g=cirGeo('copernicus','mars',d);else if(era==='tycho')g=tycGeo('mars',d);else if(era==='kepler')g=kepGeo('mars',d);else g=ptolemy('mars',d).p;
   return Math.atan2(g[1],g[0]);
 }
 const LATSIGNS=['Ari','Tau','Gem','Cnc','Leo','Vir','Lib','Sco','Sgr','Cap','Aqr','Psc'];
@@ -399,7 +401,7 @@ function drawStrip(){
   ctx.strokeStyle=faint;ctx.lineWidth=.8;ctx.strokeRect(x+.5,y+.5,w-1,h-1);
   const fs=Math.max(8,Math.min(11,w/60));
   ctx.font=`${fs}px "IM Fell English SC", Georgia, serif`;ctx.textBaseline='bottom';ctx.textAlign='left';ctx.fillStyle=ink;
-  const lbl='Mars as seen from Earth'+(era!=='ptolemy'||pure()?'':' (modified model)'),lblW=ctx.measureText(lbl).width;
+  const lbl='Mars as seen from Earth'+(era==='copernicus'||pure()?'':' (modified model)'),lblW=ctx.measureText(lbl).width;
   ctx.globalAlpha=.75;ctx.fillText(lbl,x,y-4);ctx.globalAlpha=1;
   ctx.textAlign='center';ctx.textBaseline='top';ctx.globalAlpha=.55;
   ctx.font=era==='ptolemy'?`${fs}px "GFS Didot", Georgia, serif`:`${fs}px "IM Fell English SC", Georgia, serif`;
@@ -524,7 +526,8 @@ const PRESETS={
   copernicus:[],tycho:[],
   kepler:[
     {l:'Mars from Earth, 1580 to 1596',s:'the years of his looping figure · watch it draw',run:()=>{setView('earth');setScale('inner');for(const k of['sun','mercury','venus'])trailOn[k]=trailOn[key(k)]=false;trailOn.mars=trailOn[key('mars')]=true;buildChips();
-      jumpTo(gregToJD(1580,1,1)-KEP_JD,false,gregToJD(1580,1,1)-KEP_JD);pretzelMode=true;pretzelEnd=gregToJD(1596,12,31)-KEP_JD;playing=true;si=3;syncCtl()}}
+      jumpTo(gregToJD(1580,1,1)-KEP_JD,false,gregToJD(1580,1,1)-KEP_JD);pretzelMode=true;pretzelEnd=gregToJD(1596,12,31)-KEP_JD;playing=true;si=3;syncCtl()}},
+    {l:'Back to his picture',s:'the Sun at one focus',run:()=>{setView('sun');for(const[k]of trailBodies())trailOn[key(k)]=true;buildChips();playing=true;si=1;syncCtl()}}
   ]
 };
 let pretzelEnd=null,pretzelMode=false;
@@ -562,6 +565,7 @@ function setEra(e,fromHash){
   document.querySelectorAll('.eras button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.era===e?'true':'false'));
   notes.querySelectorAll('[data-for]').forEach(n=>n.hidden=n.dataset.for!==e);
   tools.querySelectorAll('[data-only]').forEach(n=>n.hidden=!n.dataset.only.split(' ').includes(e));
+  for(const k in OPT){OPT[k]=true;const el=document.getElementById('opt-'+k);if(el)el.checked=true}syncMod();
   cview='sun';scale=(e==='kepler'||e==='tycho')?'inner':'whole';syncView();syncScale();
   focusSel.innerHTML='<option value="">Choose a body…</option>'+bodiesForEra().map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
   setFocus(null);buildChips();
@@ -575,7 +579,10 @@ function syncCtl(){playB.textContent=playing?'pause':'resume';playB.setAttribute
 playB.onclick=()=>{playing=!playing;syncCtl()};
 speedB.onclick=()=>{si=(si+1)%3;syncCtl()};
 const mod=document.getElementById('modified');
-for(const[id,k]of[['opt-epi','epi'],['opt-ecc','ecc'],['opt-equ','equ']]){document.getElementById(id).addEventListener('change',e=>{OPT[k]=e.target.checked;mod.hidden=pure();if(focus)cardEl.innerHTML=cardHTML(focus)})}
+const MODTXT={ptolemy:'Modified: this is no longer Ptolemy’s model. Turn all three back on to see his.',copernicus:'Earth held still: the same motions, seen from Earth. Turn it back on for his picture.',tycho:'Modified: this is no longer Tycho’s system. Notice Mercury and Venus now wander far from the Sun, which is never seen in the sky.',kepler:'Modified: this is no longer Kepler’s model. Turn both back on to see his.'};
+function syncMod(){mod.hidden=pure();mod.textContent=MODTXT[era]}
+for(const k of['epi','ecc','equ','tride','kell','kspd']){document.getElementById('opt-'+k).addEventListener('change',e=>{OPT[k]=e.target.checked;syncMod();if(focus)cardEl.innerHTML=cardHTML(focus)})}
+document.getElementById('opt-cmove').addEventListener('change',e=>{pretzelEnd=null;setView(e.target.checked?'sun':'earth')});
 document.getElementById('k-areas').addEventListener('change',e=>{KOPT.areas=e.target.checked});
 document.getElementById('k-focus').addEventListener('change',e=>{KOPT.focus=e.target.checked});
 document.getElementById('k-law3').textContent='Third law (1619): period squared divided by distance cubed comes out nearly the same for every planet. Click a planet to see its value.';
@@ -583,7 +590,7 @@ const cSun=document.getElementById('c-sun'),cEarth=document.getElementById('c-ea
 function syncView(){cSun.setAttribute('aria-pressed',String(cview==='sun'));cEarth.setAttribute('aria-pressed',String(cview==='earth'));
   cNote.textContent=era==='kepler'?(cview==='sun'?'Kepler’s picture: the Sun at one focus of each orbit.':'Held still at Earth, Mars traces loops, like the figure in Astronomia Nova.')
     :(cview==='sun'?'His own picture: the Sun at rest, every planet on a simple circle.':'The same motions with Earth held still. The loops Ptolemy needed epicycles for come back on their own.')}
-function setView(v){pretzelMode=false;lastDay=null;cview=v;syncView();trailFrom=t-ERAS[era].trail0;buildChips()}
+function setView(v){pretzelMode=false;lastDay=null;cview=v;document.getElementById('opt-cmove').checked=v==='sun';OPT.cmove=v==='sun';if(typeof syncMod==='function')syncMod();syncView();trailFrom=t-ERAS[era].trail0;buildChips()}
 cSun.onclick=()=>{pretzelEnd=null;setView('sun')};cEarth.onclick=()=>{pretzelEnd=null;setView('earth')};
 const sIn=document.getElementById('s-inner'),sWh=document.getElementById('s-whole'),sNote=document.getElementById('s-note');
 function syncScale(){sIn.setAttribute('aria-pressed',String(scale==='inner'));sWh.setAttribute('aria-pressed',String(scale==='whole'));
@@ -612,7 +619,7 @@ addEventListener('keydown',e=>{
 addEventListener('hashchange',()=>setEra(location.hash.slice(1),true));
 // guided tour
 const tourEl=document.getElementById('tour');
-function setOpt(k,v){OPT[k]=v;document.getElementById('opt-'+k).checked=v;mod.hidden=pure()}
+function setOpt(k,v){OPT[k]=v;document.getElementById('opt-'+k).checked=v;syncMod()}
 const TOUR=[
   {title:'Ptolemy, c. AD 150',dur:10,text:'Earth sits still in the middle. Every planet rides a small circle, the epicycle, carried on a larger off-center circle. The glowing loops are how his system made planets drift backward.',
    go:()=>{setEra('ptolemy');playing=true;si=1}},
