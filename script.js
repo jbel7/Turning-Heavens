@@ -108,7 +108,7 @@ function kepler(k,d){ // heliocentric [x,y] in Earth–Sun units
 function kepGeo(k,d){const E=kepler('earth',d);if(k==='sun')return[-E[0],-E[1]];const p=kepler(k,d);return[p[0]-E[0],p[1]-E[1]]}
 
 /* ===================== eras ===================== */
-const SPEEDS=[30,80,240];
+const SPEEDS=[15,30,90,240]; // days per second: slow, normal, fast, and the 1580-1596 redraw
 const ERAS={
   ptolemy:{eyebrow:'Almagest · Alexandria, c. AD 150',title:'Ptolemy',start:885*365,
     min:julianToJD(120,1,1)-NAB_JD,max:julianToJD(160,1,1)-NAB_JD,ticks:['AD 120','AD 160'],trail0:2200,
@@ -524,7 +524,7 @@ const PRESETS={
   copernicus:[],tycho:[],
   kepler:[
     {l:'Mars from Earth, 1580 to 1596',s:'the years of his looping figure · watch it draw',run:()=>{setView('earth');setScale('inner');for(const k of['sun','mercury','venus'])trailOn[k]=trailOn[key(k)]=false;trailOn.mars=trailOn[key('mars')]=true;buildChips();
-      jumpTo(gregToJD(1580,1,1)-KEP_JD,false,gregToJD(1580,1,1)-KEP_JD);pretzelMode=true;pretzelEnd=gregToJD(1596,12,31)-KEP_JD;playing=true;si=2;syncCtl()}}
+      jumpTo(gregToJD(1580,1,1)-KEP_JD,false,gregToJD(1580,1,1)-KEP_JD);pretzelMode=true;pretzelEnd=gregToJD(1596,12,31)-KEP_JD;playing=true;si=3;syncCtl()}}
   ]
 };
 let pretzelEnd=null,pretzelMode=false;
@@ -571,7 +571,7 @@ function setEra(e,fromHash){
 }
 document.querySelectorAll('.eras button').forEach(b=>b.addEventListener('click',()=>setEra(b.dataset.era)));
 const playB=document.getElementById('play'),speedB=document.getElementById('speed');
-function syncCtl(){playB.textContent=playing?'pause':'resume';playB.setAttribute('aria-label',playing?'Pause':'Resume');speedB.textContent='pace ×'+['⅜','1','3'][si]}
+function syncCtl(){playB.textContent=playing?'pause':'resume';playB.setAttribute('aria-label',playing?'Pause':'Resume');speedB.textContent='pace ×'+['½','1','3','8'][si]}
 playB.onclick=()=>{playing=!playing;syncCtl()};
 speedB.onclick=()=>{si=(si+1)%3;syncCtl()};
 const mod=document.getElementById('modified');
