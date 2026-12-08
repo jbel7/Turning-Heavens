@@ -55,11 +55,11 @@ function ptolemy(name,d){
 const PT=[
   {k:'moon',n:'Moon',s:.105,c:'#dfe6f0',len:27.3,step:.05,r:2.6},
   {k:'mercury',n:'Mercury',s:.19,c:'#c6d4c4',len:600,step:1,r:2.4},
-  {k:'venus',n:'Venus',s:.30,c:'#f6ebc9',len:2920,step:3.2,r:3.4},
+  {k:'venus',n:'Venus',s:.30,c:'#f6ebc9',len:1600,step:1.8,r:3.4},
   {k:'sun',n:'Sun',s:.42,c:'#f2c14e',len:366,step:1.2,r:6},
-  {k:'mars',n:'Mars',s:.50,c:'#e2694c',len:5500,step:6,r:3.4},
-  {k:'jupiter',n:'Jupiter',s:.66,c:'#efd8a2',len:4400,step:5,r:3.8},
-  {k:'saturn',n:'Saturn',s:.78,c:'#a9b9da',len:11000,step:12,r:3.2}];
+  {k:'mars',n:'Mars',s:.50,c:'#e2694c',len:3300,step:3.6,r:3.4},
+  {k:'jupiter',n:'Jupiter',s:.66,c:'#efd8a2',len:2600,step:3,r:3.8},
+  {k:'saturn',n:'Saturn',s:.78,c:'#a9b9da',len:5500,step:6,r:3.2}];
 const GREEK=['ΚΡΙΟΣ','ΤΑΥΡΟΣ','ΔΙΔΥΜΟΙ','ΚΑΡΚΙΝΟΣ','ΛΕΩΝ','ΠΑΡΘΕΝΟΣ','ΧΗΛΑΙ','ΣΚΟΡΠΙΟΣ','ΤΟΞΟΤΗΣ','ΑΙΓΟΚΕΡΩΣ','ΥΔΡΟΧΟΟΣ','ΙΧΘΥΕΣ'];
 const LATIN=['ARIES','TAVRVS','GEMINI','CANCER','LEO','VIRGO','LIBRA','SCORPIVS','SAGITTARIVS','CAPRICORNVS','AQVARIVS','PISCES'];
 const SIGN_EN=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','the Claws (Libra)','Scorpius','Sagittarius','Capricorn','Aquarius','Pisces'];
@@ -112,16 +112,16 @@ const SPEEDS=[30,80,240];
 const ERAS={
   ptolemy:{eyebrow:'Almagest · Alexandria, c. AD 150',title:'Ptolemy',start:885*365,
     min:julianToJD(120,1,1)-NAB_JD,max:julianToJD(160,1,1)-NAB_JD,ticks:['AD 120','AD 160'],trail0:2200,
-    gloss:'Earth sits at rest in the middle. Each planet rides a small circle, the epicycle, carried around an off-center circle at an even pace seen from a point called the equant. Every number here is his own.'},
+    gloss:'Earth at rest in the middle, every planet riding a small circle on a larger one. Every number here is his own.'},
   copernicus:{eyebrow:'De revolutionibus · 1543',title:'Copernicus',start:0,
     min:0,max:julianToJD(1603,5,24)-COP_JD,ticks:['1543','1603'],trail0:600,
-    gloss:'The Sun sits in the middle and Earth becomes one of the planets. This is his own picture from Book I, turning at the periods he gives there. Mars only seems to move backward when Earth passes it.'},
+    gloss:'The Sun in the middle and Earth just one of the planets, each on a single simple circle.'},
   tycho:{eyebrow:'De mundi aetherei recentioribus phaenomenis · Uraniborg, 1588',title:'Tycho Brahe',start:0,
     min:julianToJD(1572,1,1)-TYC_JD,max:julianToJD(1601,10,24)-TYC_JD,ticks:['1572','1601'],trail0:900,
-    gloss:'Earth stays still at the center. The Sun and Moon circle it, and the other five planets circle the Sun. Tycho kept Earth still because he could not see the stellar parallax a moving Earth should cause.'},
+    gloss:'Earth still at the center. The Sun and Moon circle it, and the other planets circle the Sun.'},
   kepler:{eyebrow:'Astronomia Nova · 1609',title:'Kepler',start:0,
     min:gregToJD(1580,1,1)-KEP_JD,max:gregToJD(1640,1,1)-KEP_JD,ticks:['1580','1640'],trail0:900,
-    gloss:'Working from Tycho’s observations of Mars, Kepler gave up perfect circles. Mars moves on an ellipse with the Sun at one focus, speeding up near the Sun and slowing down far from it.'}
+    gloss:'Mars on an ellipse with the Sun at one focus, faster near the Sun and slower far from it.'}
 };
 const ORDER=['ptolemy','copernicus','tycho','kepler'];
 
@@ -218,14 +218,14 @@ function drawPtolemy(){
   for(const p of PT){
     const k=p.s*R/60,m=ptolemy(p.k,t),[px,py]=scr(m.p,k),dm=dimFor(p.k),hi=focus===p.k;
     ctx.globalAlpha=dm;
-    ring(m.R*k,goldS+(hi?'.5)':'.14)'),hi?1:.8,[2,5],...scr(m.D,k));
+    if(hi)ring(m.R*k,goldS+'.5)',1,[2,5],...scr(m.D,k)); // deferent shown only for the body being studied
     if(hi&&(m.D[0]||m.D[1])){const[dx,dy]=scr(m.D,k);ctx.fillStyle=gold;ctx.beginPath();ctx.arc(dx,dy,2,0,TAU);ctx.fill()}
     if(m.K){const[kx,ky]=scr(m.K,k);
-      if(m.r>0){ctx.beginPath();ctx.arc(kx,ky,m.r*k,0,TAU);ctx.strokeStyle=goldS+(hi?'.85)':'.45)');ctx.lineWidth=hi?1.1:.8;ctx.stroke()}
-      if(m.Q&&OPT.equ){const[qx,qy]=scr(m.Q,k);ctx.beginPath();ctx.moveTo(qx,qy);ctx.lineTo(kx,ky);ctx.strokeStyle=goldS+(hi?'.6)':'.22)');ctx.lineWidth=.6;ctx.stroke();
+      if(m.r>0){ctx.beginPath();ctx.arc(kx,ky,m.r*k,0,TAU);ctx.strokeStyle=goldS+(hi?'.85)':'.2)');ctx.lineWidth=hi?1.1:.7;ctx.stroke()}
+      if(hi&&m.Q&&OPT.equ){const[qx,qy]=scr(m.Q,k);ctx.beginPath();ctx.moveTo(qx,qy);ctx.lineTo(kx,ky);ctx.strokeStyle=goldS+(hi?'.6)':'.22)');ctx.lineWidth=.6;ctx.stroke();
         const s=hi?3.5:2.5;ctx.strokeStyle=goldS+'.8)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(qx-s,qy-s);ctx.lineTo(qx+s,qy+s);ctx.moveTo(qx+s,qy-s);ctx.lineTo(qx-s,qy+s);ctx.stroke()}
-      if(m.r>0){ctx.beginPath();ctx.moveTo(kx,ky);ctx.lineTo(px,py);ctx.strokeStyle=goldS+'.35)';ctx.lineWidth=.6;ctx.stroke()}
-      ctx.fillStyle=gold;ctx.beginPath();ctx.arc(kx,ky,1.4,0,TAU);ctx.fill()}
+      if(hi&&m.r>0){ctx.beginPath();ctx.moveTo(kx,ky);ctx.lineTo(px,py);ctx.strokeStyle=goldS+'.35)';ctx.lineWidth=.6;ctx.stroke()}
+      if(hi){ctx.fillStyle=gold;ctx.beginPath();ctx.arc(kx,ky,1.4,0,TAU);ctx.fill()}}
     ctx.globalAlpha=1;
     glowDot(px,py,p.r,p.c,p.k,p.n,'#f3e3b0');
     if(p.k==='sun')sunRays(px,py,p.r,p.c,dm);
@@ -270,7 +270,7 @@ function drawCopernicus(){
   starBand(.81);
   if(trailOn.venus&&trailOn.earth){const e=coBy('earth'),v=coBy('venus'),len=1100,step=9,t0=Math.max(trailFrom,t-len);
     ctx.strokeStyle='#7a2f1d';ctx.lineWidth=.6;const dm=focus&&focus!=='venus'&&focus!=='earth'?.25:1;
-    for(let tt=Math.ceil(t0/step)*step;tt<=t;tt+=step){const f=(tt-(t-len))/len;ctx.globalAlpha=.24*Math.max(.15,f)*dm;
+    for(let tt=Math.ceil(t0/step)*step;tt<=t;tt+=step){const f=(tt-(t-len))/len;ctx.globalAlpha=.13*Math.max(.15,f)*dm;
       const a=u(cirLon('copernicus','venus',tt)),b=u(cirLon('copernicus','earth',tt));ctx.beginPath();ctx.moveTo(cx+a[0]*R*v.s,cy-a[1]*R*v.s);ctx.lineTo(cx+b[0]*R*e.s,cy-b[1]*R*e.s);ctx.stroke()}
     ctx.globalAlpha=1}
   CO.forEach(c=>{const hi=focus===c.k;ctx.globalAlpha=focus&&!hi?.45:1;ring(R*c.s,ink,hi?1.8:1);
@@ -368,7 +368,7 @@ function drawKepler(){
     // second law: equal areas in equal times for Mars
     if(KOPT.areas){const o=kpBy('mars'),dt=o.P/12;
       for(let j=0;j<12;j++){const ta=t-(j+1)*dt,tb=t-j*dt;ctx.beginPath();ctx.moveTo(cx,cy);for(let s=0;s<=24;s++){const p=scr(kepler('mars',ta+(tb-ta)*s/24),k);ctx.lineTo(...p)}ctx.closePath();
-        ctx.fillStyle=j%2?'rgba(208,105,74,.06)':'rgba(208,105,74,.15)';ctx.globalAlpha=focus&&focus!=='mars'?.3:1;ctx.fill();ctx.strokeStyle='rgba(208,105,74,.35)';ctx.lineWidth=.5;ctx.stroke();ctx.globalAlpha=1}}
+        ctx.fillStyle=j%2?'rgba(208,105,74,.04)':'rgba(208,105,74,.10)';ctx.globalAlpha=focus&&focus!=='mars'?.3:1;ctx.fill();ctx.strokeStyle='rgba(208,105,74,.18)';ctx.lineWidth=.5;ctx.stroke();ctx.globalAlpha=1}}
   }else{for(let a=1;a<=(whole?10:2.5);a+=whole?2:.5)ring(k*a,crS+'.1)',.6,[1,4])}
   ctx.globalCompositeOperation='lighter';
   for(const kk of [...(earthC?['sun']:[]),...list]){if(!trailOn[kk]||(earthC&&kk==='earth'))continue;const o=kpBy(kk);
@@ -679,7 +679,7 @@ addEventListener('keydown',e=>{if(!intro.hidden&&(e.key==='Escape'||e.key==='Ent
 try{if(sessionStorage.getItem('th-intro'))intro.hidden=true}catch(_){}
 if(!intro.hidden)requestAnimationFrame(()=>document.getElementById('begin').focus());
 addEventListener('resize',()=>{layout();frame()});
-if(!wide()){tools.hidden=true;openT.setAttribute('aria-expanded','false')}
+tools.hidden=true;openT.setAttribute('aria-expanded','false'); // instruments start closed; open from the bottom bar
 syncCtl();setEra(location.hash.slice(1)||'ptolemy',true);layout();frame();
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{layout();frame()});
 requestAnimationFrame(tick);
