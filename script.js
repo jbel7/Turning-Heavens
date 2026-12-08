@@ -398,7 +398,8 @@ function drawStrip(){
   ctx.strokeStyle=faint;ctx.lineWidth=.8;ctx.strokeRect(x+.5,y+.5,w-1,h-1);
   const fs=Math.max(8,Math.min(11,w/60));
   ctx.font=`${fs}px "IM Fell English SC", Georgia, serif`;ctx.textBaseline='bottom';ctx.textAlign='left';ctx.fillStyle=ink;
-  ctx.globalAlpha=.75;ctx.fillText('Mars as seen from Earth'+(era!=='ptolemy'||pure()?'':' (modified model)'),x,y-4);ctx.globalAlpha=1;
+  const lbl='Mars as seen from Earth'+(era!=='ptolemy'||pure()?'':' (modified model)'),lblW=ctx.measureText(lbl).width;
+  ctx.globalAlpha=.75;ctx.fillText(lbl,x,y-4);ctx.globalAlpha=1;
   ctx.textAlign='center';ctx.textBaseline='top';ctx.globalAlpha=.55;
   ctx.font=era==='ptolemy'?`${fs}px "GFS Didot", Georgia, serif`:`${fs}px "IM Fell English SC", Georgia, serif`;
   for(let i=0;i<12;i++){ctx.fillText((era==='ptolemy'?GRKSHORT:LATSIGNS)[i],x+w*(i+.5)/12,y+h+3);
@@ -412,7 +413,7 @@ function drawStrip(){
   ctx.globalAlpha=1;
   const nx=X(marsLon(t)),dl=((marsLon(t+1)-marsLon(t)+3*Math.PI)%TAU)-Math.PI;
   ctx.fillStyle=acc;ctx.beginPath();ctx.arc(nx,y+4,3.4,0,TAU);ctx.fill();ctx.restore();
-  if(dl<0){ctx.font=`italic ${fs+1}px "IM Fell English", Georgia, serif`;ctx.fillStyle=acc;const right=nx>x+w-80;ctx.textAlign=right?'right':'left';ctx.textBaseline='bottom';ctx.fillText('retrograde',nx+(right?-6:6),y-4)}
+  if(dl<0){ctx.font=`italic ${fs+1}px "IM Fell English", Georgia, serif`;ctx.fillStyle=acc;const right=nx>x+w-80;ctx.textAlign=right?'right':'left';ctx.textBaseline='bottom';ctx.fillText('retrograde',right?nx-6:Math.max(nx+6,x+lblW+14),y-4)}
 }
 
 /* ===================== date ===================== */
@@ -514,7 +515,7 @@ const timeEl=document.getElementById('time'),presetsEl=document.getElementById('
 function jumpTo(d,pause=true,from){pretzelMode=false;t=d;trailFrom=from??(t-ERAS[era].trail0);lastDay=null;if(pause){playing=false;syncCtl()}}
 function nextPass(geoLonFn,from){ // next time Mars stands opposite the Sun (Earth passing it)
   const el=dd=>{const m=geoLonFn('mars',dd),s=geoLonFn('sun',dd);return((Math.atan2(m[1],m[0])-Math.atan2(s[1],s[0]))%TAU+TAU)%TAU};
-  let prev=el(from+1);for(let d=from+2;d<from+900;d+=.5){const a=el(d);if(prev<Math.PI&&a>=Math.PI)return d;prev=a}return from;
+  let prev=el(from+1);for(let d=from+2;d<from+900;d+=.5){const a=el(d);if(prev>Math.PI&&a<=Math.PI&&prev-a<1)return d;prev=a}return from;
 }
 const PRESETS={
   ptolemy:[
