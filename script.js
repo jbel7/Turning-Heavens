@@ -179,6 +179,7 @@ function trail(fn,len,step,color,widths,from,dim=1){
   ctx.globalAlpha=1;
 }
 const dimFor=k=>focus&&focus!==k?.16:1;
+const calm=k=>focus?1:(k==='mars'?1:.5),short=(k,l)=>k==='mars'?l:l*.6;
 function glowDot(x,y,r,c,k,label,labelColor){
   const dm=dimFor(k),hi=focus===k;
   const gl=ctx.createRadialGradient(x,y,0,x,y,r*4);gl.addColorStop(0,c);gl.addColorStop(1,'rgba(0,0,0,0)');
@@ -212,7 +213,7 @@ function drawPtolemy(){
   const eg=ctx.createRadialGradient(cx-R*.012,cy-R*.012,1,cx,cy,R*.05);eg.addColorStop(0,'#7aa0b8');eg.addColorStop(1,'#2c4f5e');
   ctx.fillStyle=eg;ctx.beginPath();ctx.arc(cx,cy,Math.max(4,R*.03),0,TAU);ctx.fill();ctx.strokeStyle=gold;ctx.lineWidth=.8;ctx.stroke();
   ctx.globalCompositeOperation='lighter';
-  for(const p of PT){if(!trailOn[p.k])continue;const k=p.s*R/60;trail(tt=>scr(ptolemy(p.k,tt).p,k),p.len,p.step,p.c,[[4,.10],[1.2,.75]],trailFrom,dimFor(p.k))}
+  for(const p of PT){if(!trailOn[p.k])continue;const k=p.s*R/60;trail(tt=>scr(ptolemy(p.k,tt).p,k),short(p.k,p.len),p.step,p.c,[[4,.10],[1.2,.75]],trailFrom,dimFor(p.k)*calm(p.k))}
   ctx.globalCompositeOperation='source-over';
   hits=[];
   for(const p of PT){
@@ -331,7 +332,7 @@ function drawTycho(){
   // trails as seen from Earth
   ctx.globalCompositeOperation='lighter';
   for(const kk of ['moon','sun',...bodies]){if(!trailOn[kk]||kk==='moon')continue;const len=kk==='sun'?366:kk==='mercury'?500:kk==='venus'?1500:kk==='mars'?2200:kk==='jupiter'?4400:11000,step=len/700;
-    trail(tt=>scr(cirGeo('tycho',kk,tt),k),len,step,TCOL[kk],[[3.5,.1],[1.1,.75]],trailFrom,dimFor(kk))}
+    trail(tt=>scr(cirGeo('tycho',kk,tt),k),short(kk,len),step,TCOL[kk],[[3.5,.1],[1.1,.75]],trailFrom,dimFor(kk)*calm(kk))}
   ctx.globalCompositeOperation='source-over';
   if(!whole)outerMarkers((kk,d)=>cirGeo('tycho',kk,d),R*inner,'#e6d4a8','"IM Fell English", Georgia, serif');
   // Earth and Moon
@@ -423,9 +424,8 @@ function dateLabel(){
   if(era==='ptolemy'){const yr=Math.floor(day/365)+1,doy=((day%365)+365)%365,mo=Math.floor(doy/30);
     const md=mo<12?`${EGMONTHS[mo]} ${doy%30+1}`:`epagomenal day ${doy-359}`;
     yearEl.innerHTML=`Year ${yr} of Nabonassar<small>${md} · ${calDate(NAB_JD+t)}</small>`;
-  }else if(era==='copernicus')yearEl.innerHTML=`${calDate(COP_JD+t,false,false)}<small>Julian calendar</small>`;
-  else if(era==='tycho')yearEl.innerHTML=`${calDate(TYC_JD+t,false,false)}<small>Julian calendar, as used in Denmark</small>`;
-  else yearEl.innerHTML=`${calDate(KEP_JD+t,true,false)}<small>Gregorian calendar, as used in Prague</small>`;
+  }else if(era==='kepler'&&pretzelMode)yearEl.innerHTML=`${calDate(KEP_JD+t,true,false).replace(/^.*\s(\d{4})$/,'$1')}<small>Mars as seen from Earth</small>`;
+  else yearEl.innerHTML='';
 }
 
 /* ===================== info card ===================== */
@@ -520,20 +520,12 @@ function nextPass(geoLonFn,from){ // next time Mars stands opposite the Sun (Ear
 const PRESETS={
   ptolemy:[
     {l:'Mars opposite the Sun, as Ptolemy observed it',s:'Hadrian 15, Tybi 26/27 · 15 December AD 130',d:()=>julianToJD(130,12,15)-NAB_JD+1/24},
-    {l:'Mars opposite the Sun again',s:'21 February AD 135 · his model',d:()=>julianToJD(135,2,21)-NAB_JD},
-    {l:'And again',s:'27 May AD 139 · his model',d:()=>julianToJD(139,5,27)-NAB_JD+.5},
-    {l:'Autumn equinox',s:'25 September AD 132 · Sun enters the Claws',d:()=>julianToJD(132,9,25)-NAB_JD+.3}],
-  copernicus:[
-    {l:'The year the book was printed',s:'24 May 1543, the day Copernicus died',d:()=>0},
-    {l:'Next time Earth passes Mars',s:'worked out from his periods',d:()=>nextPass((k,d)=>cirGeo('copernicus',k,d),t)}],
-  tycho:[
-    {l:'The system is published',s:'1588, De mundi aetherei',d:()=>0},
-    {l:'Next time Mars comes closer than the Sun',s:'Mars opposite the Sun · Copernican numbers',d:()=>{setScale('inner');return nextPass((k,d)=>cirGeo('tycho',k,d),t)}}],
+  ],
+  copernicus:[],tycho:[],
   kepler:[
-    {l:'Astronomia Nova is published',s:'1609',d:()=>0},
     {l:'Mars from Earth, 1580 to 1596',s:'the years of his looping figure · watch it draw',run:()=>{setView('earth');setScale('inner');for(const k of['sun','mercury','venus'])trailOn[k]=trailOn[key(k)]=false;trailOn.mars=trailOn[key('mars')]=true;buildChips();
-      jumpTo(gregToJD(1580,1,1)-KEP_JD,false,gregToJD(1580,1,1)-KEP_JD);pretzelMode=true;pretzelEnd=gregToJD(1596,12,31)-KEP_JD;playing=true;si=2;syncCtl()}},
-    {l:'Next time Earth passes Mars',s:'worked out from his orbits',d:()=>nextPass(kepGeo,t)}]
+      jumpTo(gregToJD(1580,1,1)-KEP_JD,false,gregToJD(1580,1,1)-KEP_JD);pretzelMode=true;pretzelEnd=gregToJD(1596,12,31)-KEP_JD;playing=true;si=2;syncCtl()}}
+  ]
 };
 let pretzelEnd=null,pretzelMode=false;
 function buildTime(){
@@ -570,7 +562,7 @@ function setEra(e,fromHash){
   document.querySelectorAll('.eras button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.era===e?'true':'false'));
   notes.querySelectorAll('[data-for]').forEach(n=>n.hidden=n.dataset.for!==e);
   tools.querySelectorAll('[data-only]').forEach(n=>n.hidden=!n.dataset.only.split(' ').includes(e));
-  cview='sun';scale=e==='kepler'?'inner':'whole';syncView();syncScale();
+  cview='sun';scale=(e==='kepler'||e==='tycho')?'inner':'whole';syncView();syncScale();
   focusSel.innerHTML='<option value="">Choose a body…</option>'+bodiesForEra().map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
   setFocus(null);buildChips();
   t=d.start;trailFrom=t-d.trail0;lastDay=null;buildTime();
@@ -591,7 +583,7 @@ const cSun=document.getElementById('c-sun'),cEarth=document.getElementById('c-ea
 function syncView(){cSun.setAttribute('aria-pressed',String(cview==='sun'));cEarth.setAttribute('aria-pressed',String(cview==='earth'));
   cNote.textContent=era==='kepler'?(cview==='sun'?'Kepler’s picture: the Sun at one focus of each orbit.':'Held still at Earth, Mars traces loops, like the figure in Astronomia Nova.')
     :(cview==='sun'?'His own picture: the Sun at rest, every planet on a simple circle.':'The same motions with Earth held still. The loops Ptolemy needed epicycles for come back on their own.')}
-function setView(v){pretzelMode=false;cview=v;syncView();trailFrom=t-ERAS[era].trail0;buildChips()}
+function setView(v){pretzelMode=false;lastDay=null;cview=v;syncView();trailFrom=t-ERAS[era].trail0;buildChips()}
 cSun.onclick=()=>{pretzelEnd=null;setView('sun')};cEarth.onclick=()=>{pretzelEnd=null;setView('earth')};
 const sIn=document.getElementById('s-inner'),sWh=document.getElementById('s-whole'),sNote=document.getElementById('s-note');
 function syncScale(){sIn.setAttribute('aria-pressed',String(scale==='inner'));sWh.setAttribute('aria-pressed',String(scale==='whole'));
@@ -633,11 +625,11 @@ const TOUR=[
   {title:'Same motions, seen from Earth',dur:11,text:'Hold Earth still and the very same circles trace loops again. Retrograde motion was never a real backward step, just Earth overtaking Mars.',
    go:()=>{setEra('copernicus');setView('earth');playing=true;si=1}},
   {title:'Tycho Brahe, 1588',dur:11,text:'Tycho keeps Earth still but sends the planets around the Sun. Mars\u2019s circle crosses the Sun\u2019s, so the old solid crystal spheres cannot exist.',
-   go:()=>{setEra('tycho');const d=PRESETS.tycho[1].d();jumpTo(d,false);playing=true;si=0;if(wide())setFocus('mars')}},
+   go:()=>{setEra('tycho');playing=true;si=1;if(wide())setFocus('mars')}},
   {title:'Kepler, 1609',dur:11,text:'Working from Tycho\u2019s observations, Kepler gives Mars an ellipse with the Sun at one focus. The shaded wedges all have equal area: Mars sweeps each one in the same time.',
    go:()=>{setEra('kepler');playing=true;si=1}},
   {title:'Mars from Earth, 1580 to 1596',dur:28,text:'The looping path Kepler printed in Astronomia Nova, traced here from his own orbits. One planet, seventeen years.',
-   go:()=>{setEra('kepler');PRESETS.kepler[1].run()}},
+   go:()=>{setEra('kepler');PRESETS.kepler[0].run()}},
   {title:'Your turn',dur:0,text:'Click any planet to see the numbers behind it, or open the instruments to take each model apart.',
    go:()=>{playing=true;si=1}}
 ];

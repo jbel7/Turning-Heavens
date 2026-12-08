@@ -34,12 +34,11 @@
   <h2>Instruments</h2>
   <p class="hint">Click any planet in the diagram to study it.</p>
 
-  <details open>
-    <summary>Travel in time</summary>
-    <input type="range" id="time" aria-label="Date">
-    <div class="ticks"><span id="t-min"></span><span id="t-max"></span></div>
+  <details data-only="ptolemy kepler" open>
+    <summary id="mom-title">See it happen</summary>
     <div class="presets" id="presets"></div>
   </details>
+  <div hidden><input type="range" id="time" aria-label="Date"><span id="t-min"></span><span id="t-max"></span></div>
 
   <details data-only="ptolemy" open>
     <summary>Take his model apart</summary>
@@ -58,7 +57,7 @@
     <p id="c-note"></p>
   </details>
 
-  <details data-only="tycho kepler" open>
+  <details data-only="tycho" open>
     <summary>Scale</summary>
     <div class="seg" role="group" aria-label="How much of the system to show">
       <button id="s-inner" aria-pressed="false">inner planets</button>
@@ -74,13 +73,13 @@
     <p class="hint" id="k-law3"></p>
   </details>
 
-  <details open>
+  <details hidden>
     <summary>Trails</summary>
     <div class="chips" id="chips"></div>
     <div class="row"><button id="all-trails">all</button><button id="no-trails">none</button><button id="clear">clear and redraw</button></div>
   </details>
 
-  <details open>
+  <details hidden>
     <summary>Study one body</summary>
     <select id="focus" aria-label="Choose a body to study"></select>
   </details>
@@ -150,7 +149,7 @@
       <li>The planets sit in his order: Moon, Mercury, Venus, Sun, Mars, Jupiter, Saturn, then the fixed stars.</li>
       <li>The zodiac signs are written in Greek as he wrote them. Libra had no scales yet: Ptolemy calls it <span class="greek">Χηλαί</span>, the Claws (of the Scorpion).</li>
       <li>The date is kept in his own calendar: Egyptian years of 365 days counted from King Nabonassar. The modern date beneath it is only for reference.</li>
-      <li>The first time jump is an observation Ptolemy reports in Book X: Mars opposite the Sun in the 15th year of Hadrian, Tybi 26/27 (15 December AD 130). His model, run from his own starting numbers, puts Mars opposite the Sun at that moment. The other Mars jumps are dates when his model has Mars opposite the Sun.</li>
+      <li>The "See it happen" button jumps to an observation Ptolemy reports in Book X: Mars opposite the Sun in the 15th year of Hadrian, Tybi 26/27 (15 December AD 130). His model, run from his own starting numbers, puts Mars opposite the Sun at that moment.</li>
     </ul>
     <h3>What is artistic</h3>
     <ul>
@@ -174,7 +173,7 @@
     <h3>What is artistic or added</h3>
     <ul>
       <li>This is his simple Book I picture. His full calculations in Books III to VI still used small epicycles and circles set slightly off the Sun.</li>
-      <li>He gives periods but not a starting arrangement in that chapter, so the planets start where modern tables place them on 24 May 1543, the day he died. From then on they move only by his periods. The "next time Earth passes Mars" jump is worked out from those same numbers.</li>
+      <li>He gives periods but not a starting arrangement in that chapter, so the planets start where modern tables place them on 24 May 1543, the day he died. From then on they move only by his periods.</li>
       <li>The fine lines drawn between Earth and Venus are an artistic device to show their changing alignment. Copernicus did not draw them.</li>
       <li>The Moon circles Earth once a sidereal month (27.3 days), which he took over from earlier astronomers. It is left out of the Earth-centered view, where at true scale its orbit would be far too small to see.</li>
       <li>Jupiter and Saturn lie outside the Earth-centered view at true scale, so only their direction is marked on the band of stars.</li>
@@ -210,7 +209,7 @@
       <li>Earth's orbit uses his eccentricity of 0.018. The direction of Mars's farthest point (148° 59′) is his value from the <i>Rudolphine Tables</i> (1627).</li>
       <li>Positions follow his area rule, solved with his own equation (mean anomaly = E − e·sin E). He worked with this rule in 1609 and stated it in its clean modern form in 1621.</li>
       <li>Every planet's period and distance come from the table he published with his third law in 1619: Mercury 0.388 and 87.97 days, Venus 0.724 and 224.7, Earth 1 and 365.25, Mars 1.524 and 686.98, Jupiter 5.200 and 4,332.6, Saturn 9.510 and 10,759.2.</li>
-      <li>The "1580–1596" jump traces Mars as seen from Earth over the same years as the looping "pretzel" figure in <i>Astronomia Nova</i>. Kepler drew that figure using Ptolemy's model; this version uses his own orbits.</li>
+      <li>The "1580–1596" button traces Mars as seen from Earth over the same years as the looping "pretzel" figure in <i>Astronomia Nova</i>. Kepler drew that figure using Ptolemy's model; this version uses his own orbits.</li>
     </ul>
     <h3>What is added or artistic</h3>
     <ul>
